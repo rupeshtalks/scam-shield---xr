@@ -6,7 +6,9 @@ import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import { analyzeContent, analyzeUrl, InputType } from "./detection";
 import { clearAnalyses, getAnalysisStats, listAnalyses, saveAnalysis } from "./db";
 
-const contentInput = z.object({ content: z.string().trim().min(3, "Please enter at least 3 characters.").max(10000, "Content is too long.") });
+const safeText = (value: unknown) => typeof value === "string" ? value : "";
+const contentInput = z.object({ content: z.preprocess(safeText, z.string().trim().min(3, "Please enter at least 3 characters.").max(10000, "Content is too long.")) });
+const urlInput = z.object({ content: z.preprocess(safeText, z.string().trim().min(1, "Please enter a URL.").max(2048, "URL is too long.")) });
 const testMessages = [
   { id: "safe-bank", label: "Safe banking notification", type: "message", content: "Your monthly account statement is ready in the official banking app. No action is required." },
   { id: "kyc-scam", label: "Fake KYC scam", type: "message", content: "[DEMO] Your account requires immediate verification. Your KYC may expire today. Please verify your account using the provided link." },
@@ -38,7 +40,7 @@ export const appRouter = router({
     history: protectedProcedure.input(z.object({ search: z.string().optional(), riskLevel: z.string().optional(), inputType: z.string().optional() }).optional()).query(({ ctx, input }) => listAnalyses(ctx.user.id, input)),
     clearHistory: protectedProcedure.mutation(({ ctx }) => clearAnalyses(ctx.user.id)),
     message: protectedProcedure.input(contentInput).mutation(async ({ ctx, input }) => { const result = analyzeContent(input.content, "message"); await persisted(ctx.user.id, "message", result); return result; }),
-    url: protectedProcedure.input(z.object({ content: z.string().trim().min(1).max(2048) })).mutation(async ({ ctx, input }) => { const result = analyzeUrl(input.content); await persisted(ctx.user.id, "url", result); return result; }),
+    url: protectedProcedure.input(urlInput).mutation(async ({ ctx, input }) => { const result = analyzeUrl(input.content); await persisted(ctx.user.id, "url", result); return result; }),
     qr: protectedProcedure.input(contentInput).mutation(async ({ ctx, input }) => { const result = analyzeContent(input.content, "qr"); await persisted(ctx.user.id, "qr", result); return result; }),
   }),
 });

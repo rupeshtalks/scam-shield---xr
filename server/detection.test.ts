@@ -24,6 +24,10 @@ describe("ScamShield detection engine", () => {
     expect(result.riskScore).toBeGreaterThan(50);
   });
 
+  it("returns a controlled validation error for undefined detector input", () => {
+    expect(() => analyzeContent(undefined as unknown as string)).toThrow("Message content is required.");
+  });
+
   it("rejects malformed URLs", () => {
     expect(() => analyzeUrl("not a url")).toThrow("Invalid URL");
   });

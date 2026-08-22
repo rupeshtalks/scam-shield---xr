@@ -65,7 +65,10 @@ function category(signals: DetectionSignal[], inputType: InputType) {
 }
 
 export function analyzeContent(content: string, inputType: InputType = "message"): DetectionResult {
+  if (typeof content !== "string") throw new Error("Message content is required.");
   const normalized = content.trim();
+  if (normalized.length < 3) throw new Error("Please enter at least 3 characters.");
+  if (normalized.length > 10000) throw new Error("Content is too long.");
   const urls = urlsIn(normalized);
   const urlSignals: DetectionSignal[] = [];
   if (urls.length) {
@@ -109,6 +112,7 @@ export function analyzeContent(content: string, inputType: InputType = "message"
 
 export function analyzeUrl(content: string) {
   try {
+    if (typeof content !== "string" || content.trim().length === 0) throw new Error("Invalid URL");
     const parsed = new URL(content.trim());
     if (!/^https?:$/.test(parsed.protocol)) throw new Error("Unsupported protocol");
     const result = analyzeContent(parsed.toString(), "url");

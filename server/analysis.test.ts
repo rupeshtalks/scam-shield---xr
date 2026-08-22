@@ -27,6 +27,32 @@ describe("protected analysis procedures", () => {
     expect(dbMocks.saveAnalysis).toHaveBeenCalledWith(expect.objectContaining({ userId: 7, inputType: "message", riskLevel: result.riskLevel }));
   });
 
+  it("accepts normal and arbitrary messages without treating them as errors", async () => {
+    const caller = appRouter.createCaller(ctx);
+    const normal = await caller.analysis.message({ content: "Hey, are you free for lunch tomorrow?" });
+    const arbitrary = await caller.analysis.message({ content: "Raven clocks orbit quietly above the blue station." });
+    expect(normal.riskLevel).toBe("LOW");
+    expect(arbitrary.riskLevel).toBe("LOW");
+    expect(dbMocks.saveAnalysis).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    ["undefined", undefined],
+    ["null", null],
+    ["empty-string", ""],
+    ["whitespace-only", "   "],
+  ])("rejects %s message input with a controlled validation error", async (_label, content) => {
+    const caller = appRouter.createCaller(ctx);
+    await expect(caller.analysis.message({ content: content as unknown as string })).rejects.toThrow();
+    expect(dbMocks.saveAnalysis).not.toHaveBeenCalled();
+  });
+
+  it("rejects an overlong message before the detector runs", async () => {
+    const caller = appRouter.createCaller(ctx);
+    await expect(caller.analysis.message({ content: "x".repeat(10001) })).rejects.toThrow();
+    expect(dbMocks.saveAnalysis).not.toHaveBeenCalled();
+  });
+
   it("delegates stats, filtered history, and clear history to scoped database helpers", async () => {
     const caller = appRouter.createCaller(ctx);
     await expect(caller.analysis.stats()).resolves.toEqual({ analyzed: 3, threats: 1, highRisk: 1, safe: 2 });

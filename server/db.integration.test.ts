@@ -24,5 +24,5 @@ describe.skipIf(!dbAvailable)("analysis history database integration", () => {
     await clearAnalyses(userId);
     expect(await listAnalyses(userId)).toHaveLength(0);
     expect(await getAnalysisStats(userId)).toMatchObject({ analyzed: 0, threats: 0, highRisk: 0, safe: 0 });
-  });
+  }, 15000);
 });
