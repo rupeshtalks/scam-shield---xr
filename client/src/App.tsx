@@ -1,42 +1,21 @@
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import NotFound from "@/pages/NotFound";
 import { Route, Switch } from "wouter";
+import { ShieldCheck, SlidersHorizontal, Sparkles } from "lucide-react";
 import ErrorBoundary from "./components/ErrorBoundary";
+import DashboardLayout from "./components/DashboardLayout";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
+import Dashboard from "./pages/Dashboard";
+import Scanner from "./pages/Scanner";
+import History from "./pages/History";
+import NotFound from "./pages/NotFound";
 
-function Router() {
-  // make sure to consider if you need authentication for certain routes
-  return (
-    <Switch>
-      <Route path={"/"} component={Home} />
-      <Route path={"/404"} component={NotFound} />
-      {/* Final fallback route */}
-      <Route component={NotFound} />
-    </Switch>
-  );
+function Settings() {
+  return <div className="settings-page"><div className="page-heading"><div><p className="eyebrow">Control center</p><h1>Settings</h1><p className="muted">Understand how this prototype protects your analysis.</p></div></div><div className="settings-grid"><section className="settings-card"><div className="settings-icon"><ShieldCheck size={18} /></div><div><p className="eyebrow">Protection status</p><h2>Active</h2><p>ScamShield XR is ready to assess messages, links, and QR-derived content.</p></div><span className="setting-state on">ON</span></section><section className="settings-card"><div className="settings-icon"><Sparkles size={18} /></div><div><p className="eyebrow">AI provider</p><h2>Optional</h2><p>When no AI key is configured, every scan uses the transparent local rule engine.</p></div><span className="setting-state">LOCAL</span></section><section className="settings-card"><div className="settings-icon"><SlidersHorizontal size={18} /></div><div><p className="eyebrow">Detection engine</p><h2>Rule-based</h2><p>Weighted signals explain why a score changes. No automatic URLs or transactions.</p></div><span className="setting-state on">READY</span></section></div></div>;
 }
 
-// NOTE: About Theme
-// - First choose a default theme according to your design style (dark or light bg), than change color palette in index.css
-//   to keep consistent foreground/background color across components
-// - If you want to make theme switchable, pass `switchable` ThemeProvider and use `useTheme` hook
+function Protected({ children }: { children: React.ReactNode }) { return <DashboardLayout>{children}</DashboardLayout>; }
+function Router() { return <Switch><Route path="/" component={Home} /><Route path="/dashboard"><Protected><Dashboard /></Protected></Route><Route path="/scanner/message"><Protected><Scanner mode="message" /></Protected></Route><Route path="/scanner/url"><Protected><Scanner mode="url" /></Protected></Route><Route path="/scanner/qr"><Protected><Scanner mode="qr" /></Protected></Route><Route path="/history"><Protected><History /></Protected></Route><Route path="/settings"><Protected><Settings /></Protected></Route><Route path="/404" component={NotFound} /><Route component={NotFound} /></Switch>; }
 
-function App() {
-  return (
-    <ErrorBoundary>
-      <ThemeProvider
-        defaultTheme="light"
-        // switchable
-      >
-        <TooltipProvider>
-          <Toaster />
-          <Router />
-        </TooltipProvider>
-      </ThemeProvider>
-    </ErrorBoundary>
-  );
-}
-
-export default App;
+export default function App() { return <ErrorBoundary><ThemeProvider defaultTheme="dark"><TooltipProvider><Toaster /><Router /></TooltipProvider></ThemeProvider></ErrorBoundary>; }

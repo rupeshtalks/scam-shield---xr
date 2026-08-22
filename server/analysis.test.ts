@@ -1,0 +1,38 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const dbMocks = vi.hoisted(() => ({
+  saveAnalysis: vi.fn().mockResolvedValue(42),
+  getAnalysisStats: vi.fn().mockResolvedValue({ analyzed: 3, threats: 1, highRisk: 1, safe: 2 }),
+  listAnalyses: vi.fn().mockResolvedValue([]),
+  clearAnalyses: vi.fn().mockResolvedValue(undefined),
+}));
+vi.mock("./db", () => dbMocks);
+
+import { appRouter } from "./routers";
+import type { TrpcContext } from "./_core/context";
+
+const ctx = {
+  user: { id: 7, openId: "test-user", name: "Test User", email: "test@example.com", role: "user", loginMethod: "test", createdAt: new Date(), updatedAt: new Date(), lastSignedIn: new Date() },
+  req: { protocol: "https", headers: {} },
+  res: { clearCookie: vi.fn() },
+} as unknown as TrpcContext;
+
+describe("protected analysis procedures", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("analyzes and persists a message for the signed-in user", async () => {
+    const result = await appRouter.createCaller(ctx).analysis.message({ content: "Your account will be blocked today. Share the OTP now." });
+    expect(result.riskScore).toBeGreaterThan(0);
+    expect(result.signals.map(signal => signal.key)).toContain("otp_request");
+    expect(dbMocks.saveAnalysis).toHaveBeenCalledWith(expect.objectContaining({ userId: 7, inputType: "message", riskLevel: result.riskLevel }));
+  });
+
+  it("delegates stats, filtered history, and clear history to scoped database helpers", async () => {
+    const caller = appRouter.createCaller(ctx);
+    await expect(caller.analysis.stats()).resolves.toEqual({ analyzed: 3, threats: 1, highRisk: 1, safe: 2 });
+    await caller.analysis.history({ search: "KYC", riskLevel: "HIGH", inputType: "message" });
+    expect(dbMocks.listAnalyses).toHaveBeenCalledWith(7, { search: "KYC", riskLevel: "HIGH", inputType: "message" });
+    await caller.analysis.clearHistory();
+    expect(dbMocks.clearAnalyses).toHaveBeenCalledWith(7);
+  });
+});

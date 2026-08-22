@@ -1,33 +1,31 @@
+import { startLogin } from "@/const";
 import { useAuth } from "@/_core/hooks/useAuth";
+import { ArrowRight, Check, ChevronRight, Eye, FileSearch, Link2, Menu, QrCode, ShieldCheck, Sparkles, X } from "lucide-react";
+import { useState } from "react";
+import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { Loader2 } from "lucide-react";
-import { Streamdown } from 'streamdown';
 
-/**
- * All content in this page are only for example, replace with your own feature implementation
- * When building pages, remember your instructions in Frontend Workflow, Frontend Best Practices, Design Guide and Common Pitfalls
- */
+const features = [
+  { icon: FileSearch, title: "Message analysis", copy: "Detect phishing, urgency, impersonation, OTP requests, and credential scams." },
+  { icon: Link2, title: "URL analysis", copy: "Inspect suspicious destinations without opening them or triggering a transaction." },
+  { icon: QrCode, title: "QR protection", copy: "Review QR-derived links and text before you visit, pay, or share anything." },
+  { icon: Eye, title: "Contextual XR", copy: "See exactly which words look suspicious and understand the reason behind each signal." },
+];
+
 export default function Home() {
-  // The useAuth hook provides authentication state.
-  // To implement login/logout, call logout(), or start login from an event
-  // handler: onClick={() => startLogin()} (imported from "@/const"). Never call
-  // startLogin() during render (no href={startLogin()}) — it mints a one-time
-  // nonce cookie and must run only at the moment of navigation.
-  let { user, loading, error, isAuthenticated, logout } = useAuth();
-
-  // If theme is switchable in App.tsx, we can implement theme toggling like this:
-  // const { theme, toggleTheme } = useTheme();
-
-  return (
-    <div className="min-h-screen flex flex-col">
-      <main>
-        {/* Example: lucide-react for icons */}
-        <Loader2 className="animate-spin" />
-        Example Page
-        {/* Example: Streamdown for markdown rendering */}
-        <Streamdown>Any **markdown** content</Streamdown>
-        <Button variant="default">Example Button</Button>
-      </main>
-    </div>
-  );
+  const { isAuthenticated } = useAuth();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const cta = isAuthenticated ? "/dashboard" : undefined;
+  return <div className="marketing-shell">
+    <header className="marketing-nav"><div className="nav-inner"><Link href="/" className="brand"><span className="brand-mark"><ShieldCheck size={19} /></span><span>ScamShield <em>XR</em></span></Link><nav className={`nav-links ${mobileOpen ? "open" : ""}`}><a href="#product" onClick={() => setMobileOpen(false)}>Product</a><a href="#how-it-works" onClick={() => setMobileOpen(false)}>How it works</a><a href="#features" onClick={() => setMobileOpen(false)}>Features</a><a href="#security" onClick={() => setMobileOpen(false)}>Security</a><a href="#about" onClick={() => setMobileOpen(false)}>About</a><div className="mobile-nav-actions"><Button variant="ghost" onClick={startLogin}>Log in</Button><Button onClick={startLogin} className="primary-cta">Get started <ArrowRight size={15} /></Button></div></nav><div className="nav-actions"><Button variant="ghost" onClick={startLogin}>Log in</Button>{cta ? <Link href={cta}><Button className="primary-cta">Open dashboard <ArrowRight size={15} /></Button></Link> : <Button onClick={startLogin} className="primary-cta">Get started <ArrowRight size={15} /></Button>}</div><button className="mobile-menu" aria-label={mobileOpen ? "Close menu" : "Open menu"} onClick={() => setMobileOpen(value => !value)}>{mobileOpen ? <X /> : <Menu />}</button></div></header>
+    <main>
+      <section className="hero" id="product"><div className="hero-copy"><div className="prototype-badge"><span /> DEMO / PROTOTYPE</div><h1>Stop. Check.<br /><span>Then click.</span></h1><p className="hero-lead">Your AI-powered second opinion against scams, phishing, and suspicious links.</p><p className="hero-body">Analyze suspicious messages, URLs, and QR codes before they become costly mistakes. ScamShield XR explains the signals, not just the score.</p><div className="hero-actions">{cta ? <Link href={cta}><Button className="primary-cta large">Open your dashboard <ArrowRight size={17} /></Button></Link> : <Button onClick={startLogin} className="primary-cta large">Analyze a message <ArrowRight size={17} /></Button>}<a href="#how-it-works" className="text-link">Explore protection <ChevronRight size={16} /></a></div><div className="hero-trust"><span><Check size={14} /> Local rule engine</span><span><Check size={14} /> No links opened</span><span><Check size={14} /> History included</span></div></div><div className="hero-visual" aria-label="Example of contextual scam analysis"><div className="visual-orbit orbit-one" /><div className="visual-orbit orbit-two" /><div className="analysis-window"><div className="window-top"><span className="window-dot red" /><span className="window-dot amber" /><span className="window-dot green" /><span className="window-title">MESSAGE DETECTED</span><span className="window-secure"><ShieldCheck size={13} /> protected</span></div><div className="message-shell"><div className="message-meta"><span className="avatar-small">NS</span><span>Nova Services</span><span className="message-time">now</span></div><p>Your account requires <mark>immediate verification</mark>. Your KYC may expire today. Verify at <mark className="url-mark">secure-check.example</mark></p><div className="context-tag tag-urgent"><span /> URGENCY</div><div className="context-tag tag-url"><span /> SUSPICIOUS URL</div></div><div className="visual-footer"><div><span className="mini-label">RISK SCORE</span><strong>87 <small>/ 100</small></strong></div><div className="visual-risk">HIGH RISK</div></div></div></div></section>
+      <section className="signal-strip"><div><span className="strip-number">01</span><strong>Paste or scan</strong><span>Message · URL · QR</span></div><div className="strip-arrow">→</div><div><span className="strip-number">02</span><strong>Analyze</strong><span>Rules + optional AI</span></div><div className="strip-arrow">→</div><div><span className="strip-number">03</span><strong>Understand risk</strong><span>Signals in context</span></div><div className="strip-arrow">→</div><div><span className="strip-number">04</span><strong>Act safely</strong><span>Clear next steps</span></div></section>
+      <section className="section features-section" id="features"><div className="section-intro"><p className="eyebrow">One shield. Multiple threats.</p><h2>Clarity when the message<br /><span>is designed to rush you.</span></h2><p>ScamShield XR turns a moment of doubt into a structured, explainable decision.</p></div><div className="feature-grid">{features.map(feature => <div className="feature-card" key={feature.title}><div className="feature-icon"><feature.icon size={20} /></div><h3>{feature.title}</h3><p>{feature.copy}</p><span className="feature-line" /></div>)}</div></section>
+      <section className="section how-section" id="how-it-works"><div className="how-visual"><div className="xr-card"><div className="xr-card-head"><span className="xr-pill">CONTEXTUAL XR</span><span className="xr-line" /></div><p>Your bank account will be <b className="highlight-red">blocked today</b>. Verify at <b className="highlight-blue">example-link.com</b></p><div className="xr-annotation annotation-red"><i /> URGENCY <small>→ creates pressure</small></div><div className="xr-annotation annotation-blue"><i /> SUSPICIOUS URL <small>→ verify destination</small></div></div></div><div className="how-copy"><p className="eyebrow">Security you can understand</p><h2>From suspicious element<br />to <span>safer action.</span></h2><p>XR is our practical approach to contextual security: highlight the phrase, name the signal, explain the risk. No black-box verdicts.</p><div className="how-points"><div><span>01</span><p><strong>See the signal</strong><br />Suspicious phrases are surfaced in the original content.</p></div><div><span>02</span><p><strong>Understand why</strong><br />Each signal includes a transparent explanation and weight.</p></div><div><span>03</span><p><strong>Choose your next step</strong><br />Recommendations are designed to slow down risky actions.</p></div></div></div></section>
+      <section className="security-callout" id="security"><div className="security-icon"><ShieldCheck size={28} /></div><div><p className="eyebrow">Protection active</p><h2>A second opinion, before the irreversible step.</h2><p>Built as a cybersecurity hackathon prototype. It does not access your real SMS inbox, perform payments, or open submitted URLs.</p></div><Button onClick={startLogin} className="outline-light">Try the analyzer <ArrowRight size={16} /></Button></section>
+      <section className="closing-section" id="about"><p className="eyebrow">Your pause button for the internet</p><h2>Think before<br /><span>you click.</span></h2><p>Check the message. Inspect the link. Scan the QR. Understand the risk.</p><Button onClick={startLogin} className="primary-cta large">Get started <ArrowRight size={17} /></Button></section>
+    </main>
+    <footer className="footer"><div className="footer-brand"><Link href="/" className="brand"><span className="brand-mark"><ShieldCheck size={19} /></span><span>ScamShield <em>XR</em></span></Link><p>AI Scam Detection &amp; Risk Analysis</p><span className="footer-badge">DEMO / PROTOTYPE</span></div><div className="footer-links"><a href="#product">Product</a><a href="#features">Features</a><a href="#security">Security</a><a href="#about">About</a><button onClick={startLogin}>Login</button></div><p className="footer-note">Built as a cybersecurity hackathon prototype.</p></footer>
+  </div>;
 }
