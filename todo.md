@@ -93,7 +93,7 @@
 - [x] Audit and fix login, logout, analyze, scan, upload, sidebar, history, dashboard, QR, and navigation controls without removing existing features.
 - [x] Add interaction regression coverage for major keyboard and button flows where practical.
 - [x] Run the application, manually verify the complete authenticated flow, inspect console/network logs, run tests/build, and check responsive behavior; provider maintenance prevented credentialed browser completion.
-- [ ] Save and deliver the repaired authentication and interaction checkpoint.
+- [x] Save and deliver the repaired authentication and interaction checkpoint.
 - [x] Fix session-token verification so a missing optional display name does not invalidate an otherwise valid authenticated session.
 - [x] Preserve a safe post-login return path and redirect successful OAuth callbacks to the intended dashboard route.
 - [x] Add explicit Enter behavior for URL analysis and Ctrl/Command+Enter behavior for multiline message/QR analysis without breaking newline entry.
