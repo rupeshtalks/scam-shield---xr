@@ -119,7 +119,7 @@
 
 ## GitHub and deployment handoff
 
-- [ ] Audit the repository, README, ignore rules, build scripts, and tracked files for completeness and secret exposure.
-- [ ] Write a complete README covering the project, problem, solution, features, stack, architecture, local setup, environment variables, and live-demo placeholder/link status.
-- [ ] Run final tests, type-check, and production build after documentation and repository preparation.
-- [ ] Prepare the latest checkpoint for review and explain the GitHub push and Manus/Vercel deployment handoff without exposing secrets or attempting an unauthorized external publish.
+- [x] Audit the repository, README, ignore rules, build scripts, and tracked files for completeness and secret exposure.
+- [x] Write a complete README covering the project, problem, solution, features, stack, architecture, local setup, environment variables, and live-demo placeholder/link status.
+- [x] Run final tests, type-check, and production build after documentation and repository preparation.
+- [x] Prepare the latest checkpoint for review and explain the GitHub push and Manus/Vercel deployment handoff without exposing secrets or attempting an unauthorized external publish; direct push was blocked by GitHub repository permission and Vercel integration was not accepted.
