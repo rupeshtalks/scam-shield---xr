@@ -134,3 +134,9 @@
 - [x] Verify message-analysis regressions and production-safe secret handling before publish.
 - [x] Confirm required managed environment variables and deployment settings without writing secret values to source files.
 - [x] Save a final publishable checkpoint and provide the supported Manus Publish/Vercel handoff; do not fabricate a deployment URL.
+
+## Vercel configuration guide
+
+- [x] Inspect the repository runtime, build scripts, API routes, OAuth callback, and environment declarations for Vercel compatibility.
+- [x] Map required, optional, and frontend-exposed environment variables to their safe sources without recording secret values.
+- [x] Deliver exact Vercel project settings, deployment caveats, OAuth/database requirements, and post-deployment verification steps.
