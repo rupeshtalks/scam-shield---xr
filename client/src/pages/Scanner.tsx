@@ -155,18 +155,18 @@ export default function Scanner({ mode = "message" }: { mode?: Mode }) {
                 {cameraStream ? (
                   <>
                     <video ref={videoRef} className="camera-video" muted playsInline aria-label="Live QR camera preview" />
-                    <Button variant="outline" onClick={stopCamera}><Camera size={16} /> Stop camera</Button>
+                    <Button type="button" variant="outline" onClick={stopCamera}><Camera size={16} /> Stop camera</Button>
                   </>
                 ) : (
                   <>
                     <div className="camera-placeholder"><Camera size={28} /><p>Camera stays on this device</p><span>Nothing is uploaded automatically.</span></div>
-                    <Button variant="outline" onClick={startCamera}><Camera size={16} /> Open camera</Button>
+                    <Button type="button" variant="outline" onClick={startCamera}><Camera size={16} /> Open camera</Button>
                   </>
                 )}
               </div>
               <div className="upload-panel">
                 <input ref={fileRef} type="file" accept="image/*" className="hidden" aria-label="Upload QR image" onChange={event => event.target.files?.[0] && readFile(event.target.files[0])} />
-                <Button variant="outline" onClick={() => fileRef.current?.click()}><Upload size={16} /> Upload QR image</Button>
+                <Button type="button" variant="outline" onClick={() => fileRef.current?.click()}><Upload size={16} /> Upload QR image</Button>
                 <p>Decode locally in your browser.</p>
               </div>
             </div>
@@ -174,9 +174,9 @@ export default function Scanner({ mode = "message" }: { mode?: Mode }) {
           {cameraError && <div className="inline-error" role="alert"><AlertCircle size={16} /> {cameraError}</div>}
           <label htmlFor="scanner-content">{mode === "url" ? "Enter URL" : mode === "qr" ? "QR content (review before analysis)" : "Message content"}</label>
           {mode === "url" ? (
-            <Input id="scanner-content" value={safeContent} onChange={event => setContent(event.target.value)} placeholder="https://example.com" className="scanner-input" />
+            <Input id="scanner-content" value={safeContent} onChange={event => setContent(event.target.value)} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); analyze(); } }} placeholder="https://example.com" className="scanner-input" />
           ) : (
-            <Textarea id="scanner-content" value={safeContent} onChange={event => setContent(event.target.value)} placeholder={mode === "qr" ? "Decoded QR text or URL appears here..." : "Paste a suspicious message here..."} className="scanner-textarea" />
+            <Textarea id="scanner-content" value={safeContent} onChange={event => setContent(event.target.value)} onKeyDown={event => { if ((event.metaKey || event.ctrlKey) && event.key === "Enter") { event.preventDefault(); analyze(); } }} placeholder={mode === "qr" ? "Decoded QR text or URL appears here..." : "Paste a suspicious message here..."} className="scanner-textarea" />
           )}
           {mode === "message" && (
             <div className="upload-row">

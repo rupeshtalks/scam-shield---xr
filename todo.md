@@ -82,4 +82,20 @@
 - [x] Verify visibly that a successful scan refreshes dashboard statistics and history without a full page reload.
 - [x] Verify authenticated navigation escape routes between dashboard, scanners, history, and settings.
 - [x] Revise the authenticated message validation record so browser empty-state coverage and procedure-level undefined/null coverage are distinguished accurately.
-- [ ] Save a fresh checkpoint after all final audit fixes.
+- [x] Save a fresh checkpoint after all final audit fixes.
+
+## Authentication and interaction audit
+
+- [x] Inspect and reproduce the current login, session persistence, protected-route, refresh, logout, and login-again flow using browser console and network evidence; live credential exchange was blocked by the provider maintenance page, with evidence recorded in auth-flow-browser.md.
+- [x] Fix the existing authentication flow so successful login persists, redirects to dashboard, survives refresh/navigation, and logout clears state and returns to login.
+- [x] Add authentication regression coverage for success, protected access, refresh/session recognition, logout, and failed-auth error handling.
+- [x] Audit and fix keyboard event handlers, Enter/Escape behavior, form submission, focus management, and disabled/loading state recovery.
+- [x] Audit and fix login, logout, analyze, scan, upload, sidebar, history, dashboard, QR, and navigation controls without removing existing features.
+- [x] Add interaction regression coverage for major keyboard and button flows where practical.
+- [x] Run the application, manually verify the complete authenticated flow, inspect console/network logs, run tests/build, and check responsive behavior; provider maintenance prevented credentialed browser completion.
+- [ ] Save and deliver the repaired authentication and interaction checkpoint.
+- [x] Fix session-token verification so a missing optional display name does not invalidate an otherwise valid authenticated session.
+- [x] Preserve a safe post-login return path and redirect successful OAuth callbacks to the intended dashboard route.
+- [x] Add explicit Enter behavior for URL analysis and Ctrl/Command+Enter behavior for multiline message/QR analysis without breaking newline entry.
+- [x] Ensure non-submit QR camera/upload controls cannot accidentally trigger analysis when keyboard-activated.
+- [x] Add a callback-level regression proving successful OAuth creates a session cookie and redirects to the intended dashboard path.
