@@ -147,3 +147,9 @@
 - [x] Add a recognized Vercel serverless entrypoint, generated public assets, and an API-excluding SPA fallback for client routes without hardcoded localhost production URLs.
 - [x] Add adapter regression coverage for route registration and serverless app construction without exposing secrets.
 - [x] Run the full tests, TypeScript validation, production build, Vercel configuration and SPA-rewrite checks; document the exact changed files and stop without deploying.
+
+## Push verified Vercel adapter
+
+- [x] Verify the latest adapter files are present locally and scan tracked files for secret-bearing names or values.
+- [x] Push the verified adapter, Vercel configuration, documentation, and related project changes to the repository main branch without force-pushing.
+- [x] Confirm the remote main commit and requested adapter, server, script, and documentation files are present.
