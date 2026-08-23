@@ -116,3 +116,10 @@
 - [x] Make Send scam test submit through the real message analyzer and render the returned scam percentage/risk score clearly, with loading and error feedback.
 - [x] Add regression coverage for the scam preset’s real analyzer result, scam-versus-safe percentage ordering, clamped frontend percentage output, and empty-message validation.
 - [x] Run the app and verify the dashboard action path, direct message scanner contract, API response, and browser console/network behavior; tests, type-check, build, and live preview passed; save the repaired checkpoint.
+
+## GitHub and deployment handoff
+
+- [ ] Audit the repository, README, ignore rules, build scripts, and tracked files for completeness and secret exposure.
+- [ ] Write a complete README covering the project, problem, solution, features, stack, architecture, local setup, environment variables, and live-demo placeholder/link status.
+- [ ] Run final tests, type-check, and production build after documentation and repository preparation.
+- [ ] Prepare the latest checkpoint for review and explain the GitHub push and Manus/Vercel deployment handoff without exposing secrets or attempting an unauthorized external publish.

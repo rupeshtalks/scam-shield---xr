@@ -32,7 +32,11 @@ pnpm test
 pnpm build
 ```
 
-The managed Manus workspace supplies `DATABASE_URL`, session/auth environment variables, and the built-in API values. For a standalone local setup, copy `.env.example` to `.env` and provide a compatible database connection.
+The managed Manus workspace supplies `DATABASE_URL`, session/auth environment variables, and the built-in API values. For a standalone local setup, define the required variables in your local environment and provide a compatible database connection; never commit the resulting `.env` file.
+
+## Live demo and deployment
+
+The latest runnable preview is available at [ScamShield XR on Manus](https://3000-ivv8rb9ouigekp5a5o194-8e972e81.sg1.manus.computer). The repository is prepared for deployment, but no Vercel URL is claimed here because the Vercel integration was not enabled and no deployment was created from this workspace. After connecting the repository in Vercel, replace this paragraph’s deployment status with the assigned `https://*.vercel.app` URL.
 
 ## Environment variables
 
