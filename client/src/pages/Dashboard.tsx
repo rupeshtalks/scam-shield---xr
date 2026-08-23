@@ -5,6 +5,7 @@ import { AlertTriangle, ArrowRight, CheckCircle2, Clock3, FileSearch, Link2, Loa
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
+import { requireAnalysisResult, type AnalysisResult } from "@/lib/analysis";
 
 const scamDemo = "[DEMO] Your account requires immediate verification. Your KYC may expire today. Please verify your account using the provided link.";
 const safeDemo = "Your monthly account statement is ready in the official banking app. No action is required.";
@@ -14,7 +15,7 @@ function RiskBadge({ level }: { level: string }) {
   return <span className={`risk-badge ${tone}`}>{level}</span>;
 }
 
-function HighlightedContent({ result }: { result: any }) {
+function HighlightedContent({ result }: { result: AnalysisResult }) {
   const matches = (result.signals ?? []).flatMap((signal: any) => (signal.matches ?? []).map((match: string) => ({ match, label: signal.name }))).filter((item: any) => item.match);
   const ranges: Array<{ start: number; end: number; match: string; label: string }> = [];
   for (const item of matches) {
@@ -33,7 +34,7 @@ function HighlightedContent({ result }: { result: any }) {
   return <div className="content-preview"><div className="content-preview-head"><span>Original content</span><span>Contextual XR labels</span></div><p>{parts.length ? parts : result.content}</p></div>;
 }
 
-function ResultPanel({ result }: { result: any }) {
+function ResultPanel({ result }: { result: AnalysisResult | null }) {
   if (!result) return null;
   return <section className="result-panel mt-6" aria-live="polite">
     <div className="result-topline"><div><p className="eyebrow">Analysis complete</p><h2>{result.riskScore}<span>/100</span></h2></div><div className="result-meta"><RiskBadge level={result.riskLevel} /><p>{result.category}</p><small>{result.confidence}% confidence · {result.analysisMethod === "RULE_ENGINE" ? "Local rule engine" : "AI + rules"}</small></div></div>
@@ -45,11 +46,11 @@ function ResultPanel({ result }: { result: any }) {
 
 export default function Dashboard() {
   const [message, setMessage] = useState("");
-  const [result, setResult] = useState<any>(null);
+  const [result, setResult] = useState<AnalysisResult | null>(null);
   const safeMessage = typeof message === "string" ? message : "";
   const stats = trpc.analysis.stats.useQuery();
   const utils = trpc.useUtils();
-  const analyze = trpc.analysis.message.useMutation({ onSuccess: result => { setResult(result); void utils.analysis.stats.invalidate(); void utils.analysis.history.invalidate(); }, onError: error => toast.error(error.message || "Unable to analyze message") });
+  const analyze = trpc.analysis.message.useMutation({ onSuccess: result => { try { setResult(requireAnalysisResult(result)); void utils.analysis.stats.invalidate(); void utils.analysis.history.invalidate(); } catch (error) { toast.error(error instanceof Error ? error.message : "The analysis response was incomplete. Please try again."); } }, onError: error => toast.error(error.message || "Unable to analyze message") });
   const runDemo = (content: string) => { setMessage(content); setResult(null); analyze.mutate({ content }); };
   const statCards = [
     { label: "Messages analyzed", value: stats.isLoading ? "…" : stats.data?.analyzed ?? 0, icon: FileSearch, detail: "Across your saved scans" },

@@ -18,12 +18,13 @@ import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { ResultPanel } from "./Dashboard";
 import jsQR from "jsqr";
+import { requireAnalysisResult, type AnalysisResult } from "@/lib/analysis";
 
 type Mode = "message" | "url" | "qr";
 
 export default function Scanner({ mode = "message" }: { mode?: Mode }) {
   const [content, setContent] = useState("");
-  const [result, setResult] = useState<any>(null);
+  const [result, setResult] = useState<AnalysisResult | null>(null);
   const safeContent = typeof content === "string" ? content : "";
   const [cameraError, setCameraError] = useState("");
   const [cameraStream, setCameraStream] = useState<MediaStream | null>(null);
@@ -36,22 +37,19 @@ export default function Scanner({ mode = "message" }: { mode?: Mode }) {
   };
   const analyzeMessage = trpc.analysis.message.useMutation({
     onSuccess: result => {
-      setResult(result);
-      refreshSavedData();
+      try { setResult(requireAnalysisResult(result)); refreshSavedData(); } catch (error) { toast.error(error instanceof Error ? error.message : "The analysis response was incomplete. Please try again."); }
     },
     onError: error => toast.error(error.message),
   });
   const analyzeUrl = trpc.analysis.url.useMutation({
     onSuccess: result => {
-      setResult(result);
-      refreshSavedData();
+      try { setResult(requireAnalysisResult(result)); refreshSavedData(); } catch (error) { toast.error(error instanceof Error ? error.message : "The analysis response was incomplete. Please try again."); }
     },
     onError: error => toast.error("INVALID URL — " + error.message),
   });
   const analyzeQr = trpc.analysis.qr.useMutation({
     onSuccess: result => {
-      setResult(result);
-      refreshSavedData();
+      try { setResult(requireAnalysisResult(result)); refreshSavedData(); } catch (error) { toast.error(error instanceof Error ? error.message : "The analysis response was incomplete. Please try again."); }
     },
     onError: error => toast.error(error.message),
   });

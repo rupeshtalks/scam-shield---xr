@@ -43,13 +43,15 @@ describe("protected analysis procedures", () => {
     ["whitespace-only", "   "],
   ])("rejects %s message input with a controlled validation error", async (_label, content) => {
     const caller = appRouter.createCaller(ctx);
-    await expect(caller.analysis.message({ content: content as unknown as string })).rejects.toThrow();
+    await expect(caller.analysis.message({ content: content as unknown as string })).rejects.toThrowError(/Please enter at least 3 characters\./);
+    await expect(caller.analysis.message({ content: content as unknown as string })).rejects.not.toThrowError(/undefined.*trim|Cannot read properties of undefined/);
     expect(dbMocks.saveAnalysis).not.toHaveBeenCalled();
   });
 
   it("rejects an overlong message before the detector runs", async () => {
     const caller = appRouter.createCaller(ctx);
-    await expect(caller.analysis.message({ content: "x".repeat(10001) })).rejects.toThrow();
+    await expect(caller.analysis.message({ content: "x".repeat(10001) })).rejects.toThrowError(/Content is too long\./);
+    await expect(caller.analysis.message({ content: "x".repeat(10001) })).rejects.not.toThrowError(/undefined.*trim|Cannot read properties of undefined/);
     expect(dbMocks.saveAnalysis).not.toHaveBeenCalled();
   });
 

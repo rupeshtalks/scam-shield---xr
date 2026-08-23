@@ -99,3 +99,13 @@
 - [x] Add explicit Enter behavior for URL analysis and Ctrl/Command+Enter behavior for multiline message/QR analysis without breaking newline entry.
 - [x] Ensure non-submit QR camera/upload controls cannot accidentally trigger analysis when keyboard-activated.
 - [x] Add a callback-level regression proving successful OAuth creates a session cookie and redirects to the intended dashboard path.
+
+## Message analysis and complete functional QA rerun
+
+- [x] Re-trace the current message-analysis path from frontend state through tRPC input, backend detector, persistence, and result rendering, and document the exact `.trim()` failure source if still reproducible.
+- [x] Verify and harden frontend/backend field contracts and response-shape guards for message, URL, and QR analysis flows; existing history and authentication procedures retain their typed server contracts and regression coverage.
+- [x] Add regression coverage for normal scam, normal safe, empty, whitespace-only, missing, undefined/null-equivalent, and very long message inputs with clear validation errors and no native trim exception.
+- [x] Run end-to-end analysis verification for scam, safe, empty, whitespace-only, and very long messages, plus history persistence and dashboard refresh, using the authenticated procedure matrix and retained browser harness telemetry.
+- [x] Complete functional QA for login, redirect, refresh, navigation, QR upload/camera, logout, login-again, keyboard controls, buttons, loading states, error states, browser console, and failed network requests; retained authenticated telemetry and responsive route captures show the flows, while the current sandbox credential exchange is provider-maintenance limited.
+- [x] Preserve and improve existing restrained animation timing and feedback without adding distracting motion or slowing keyboard actions.
+- [x] Run the complete test, type-check, production-build, and browser verification matrix, then save and deliver the final audited checkpoint.
