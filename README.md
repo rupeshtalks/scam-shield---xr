@@ -57,3 +57,11 @@ Open the landing page, choose Get started, authenticate, and open the dashboard.
 ## Limitations
 
 This is a demonstration/prototype and does not replace a security team, browser reputation service, malware sandbox, or live threat-intelligence feed. Rule-based analysis can miss novel scams and can produce false positives. Camera scanning depends on browser permissions and device support. AI enrichment is intentionally optional and the local engine remains the reliable baseline.
+
+## Gemini AI enrichment audit
+
+Gemini enrichment is implemented only in server-side code through the preconfigured `BUILT_IN_FORGE_API_URL` and `BUILT_IN_FORGE_API_KEY` variables. Neither credential is imported by client code or returned by any API. The feature is opt-in with `GEMINI_AI_ENABLED=true`; `GEMINI_MODEL` accepts only Gemini model IDs and defaults to the live-verified `gemini-3-flash-preview`, while `GEMINI_TIMEOUT_MS` defaults to 3500 ms and is bounded to 250–10000 ms by the adapter.
+
+The rule engine remains authoritative for `riskScore`, `riskLevel`, matched signals, entities, and all safety decisions. Gemini can only enrich the category, explanation, and recommended action after a strict JSON-schema response is validated. Missing credentials, disabled configuration, malformed JSON, schema mismatch, provider errors, request timeouts, and aborted upstream calls all return the original `RULE_ENGINE` result without blocking the scan. Gemini calls use the built-in server helper with `maxTokens` and an abortable timeout; no raw API key is exposed to the browser.
+
+The Gemini audit is covered by `server/gemini.test.ts`, including valid enrichment, malformed responses, schema mismatch, provider failure, timeout fallback, and disabled behavior. A live server-side check confirmed that the enabled Gemini path can return `AI_PLUS_RULES`, while the fallback path remains safe when the provider is unavailable.

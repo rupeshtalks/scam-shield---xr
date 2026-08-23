@@ -5,6 +5,8 @@ import { systemRouter } from "./_core/systemRouter";
 import { protectedProcedure, publicProcedure, router } from "./_core/trpc";
 import { analyzeContent, analyzeUrl, InputType } from "./detection";
 import { clearAnalyses, getAnalysisStats, listAnalyses, saveAnalysis } from "./db";
+import { enrichWithGemini } from "./gemini";
+import { ENV } from "./_core/env";
 
 const safeText = (value: unknown) => typeof value === "string" ? value : "";
 const contentInput = z.object({ content: z.preprocess(safeText, z.string().trim().min(3, "Please enter at least 3 characters.").max(10000, "Content is too long.")) });
@@ -36,12 +38,13 @@ export const appRouter = router({
     testMessages: publicProcedure.query(() => testMessages),
   }),
   analysis: router({
+    status: protectedProcedure.query(() => ({ aiEnabled: ENV.geminiEnabled, model: ENV.geminiModel })),
     stats: protectedProcedure.query(({ ctx }) => getAnalysisStats(ctx.user.id)),
-    history: protectedProcedure.input(z.object({ search: z.string().optional(), riskLevel: z.string().optional(), inputType: z.string().optional() }).optional()).query(({ ctx, input }) => listAnalyses(ctx.user.id, input)),
+    history: protectedProcedure.input(z.object({ search: z.string().optional(), riskLevel: z.string().optional(), inputType: z.string().optional(), sort: z.enum(["newest", "oldest"]).optional() }).optional()).query(({ ctx, input }) => listAnalyses(ctx.user.id, input)),
     clearHistory: protectedProcedure.mutation(({ ctx }) => clearAnalyses(ctx.user.id)),
-    message: protectedProcedure.input(contentInput).mutation(async ({ ctx, input }) => { const result = analyzeContent(input.content, "message"); await persisted(ctx.user.id, "message", result); return result; }),
-    url: protectedProcedure.input(urlInput).mutation(async ({ ctx, input }) => { const result = analyzeUrl(input.content); await persisted(ctx.user.id, "url", result); return result; }),
-    qr: protectedProcedure.input(contentInput).mutation(async ({ ctx, input }) => { const result = analyzeContent(input.content, "qr"); await persisted(ctx.user.id, "qr", result); return result; }),
+    message: protectedProcedure.input(contentInput).mutation(async ({ ctx, input }) => { const result = await enrichWithGemini(analyzeContent(input.content, "message")); await persisted(ctx.user.id, "message", result); return result; }),
+    url: protectedProcedure.input(urlInput).mutation(async ({ ctx, input }) => { const result = await enrichWithGemini(analyzeUrl(input.content)); await persisted(ctx.user.id, "url", result); return result; }),
+    qr: protectedProcedure.input(contentInput).mutation(async ({ ctx, input }) => { const result = await enrichWithGemini(analyzeContent(input.content, "qr")); await persisted(ctx.user.id, "qr", result); return result; }),
   }),
 });
 

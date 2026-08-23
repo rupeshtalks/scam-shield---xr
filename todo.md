@@ -29,9 +29,57 @@
 - [x] Add backend schema validation and defensive normalization so undefined, null, whitespace-only, and overlong inputs return controlled validation errors rather than throwing trim errors.
 - [x] Add regression tests for empty, normal, scam, arbitrary, null, undefined, and overlong message analysis inputs.
 - [x] Run type checks, Vitest, and live preview verification for empty, normal, scam, and arbitrary messages; fix any remaining errors.
-- [ ] Save and deliver the focused bug-fix checkpoint.
+- [x] Save and deliver the focused bug-fix checkpoint.
 - [x] Add an explicit empty-string message regression with controlled validation and no persistence.
 - [x] Capture or document direct pre-fix reproduction evidence for the undefined trim exception and distinguish it from the fixed behavior.
 - [x] Verify live dashboard/message-scanner rendering and empty-input disabled state; valid case behavior is verified through the protected procedure regression matrix because the standalone preview session requires authentication.
 - [x] Record a direct pre-fix invocation that produces the original native undefined trim TypeError, alongside the fixed behavior.
 - [x] Stabilize the real database integration test timeout without changing application behavior, then rerun the full verification suite.
+
+## Complete functionality and Gemini audit
+
+- [x] Audit the complete project flow and record findings across auth, dashboard, scanners, history, database, API procedures, navigation, buttons, error states, responsive behavior, and Gemini integration.
+- [x] Verify and fix authentication gates, session handling, login/logout controls, and protected-route behavior.
+- [x] Verify and fix dashboard stats, scan controls, result rendering, loading states, and action buttons.
+- [x] Verify and fix message, URL, and QR scanner validation, analysis, camera/upload handling, and error states.
+- [x] Verify and fix history queries, search/filter/sort behavior, clear-history behavior, ownership scoping, and database persistence.
+- [x] Verify and fix all navigation links, responsive layouts, keyboard/focus behavior, and mobile states.
+- [x] Implement Gemini AI enrichment behind a backend-only API key with strict response validation, timeout handling, and safe failure behavior.
+- [x] Guarantee rule-based detection remains available and authoritative when Gemini is missing, invalid, slow, or unavailable.
+- [x] Add tests for Gemini-enabled, malformed-response, timeout/error, missing-key, and deterministic-fallback behavior.
+- [x] Run the complete type-check, test, build, database, API, browser, responsive, and Gemini/fallback verification matrix; fix all discovered issues.
+- [x] Save and deliver the audited ScamShield XR checkpoint.
+- [x] Fix history search to cover full stored content and make sort state/control perform a real ordering change.
+- [x] Fix dashboard statistics so totals are not limited to the newest 100 history rows.
+- [x] Invalidate dashboard statistics/history after successful dashboard and scanner analyses so the UI reflects newly saved scans immediately.
+- [x] Make the settings AI-provider status reflect the validated server Gemini configuration without exposing credentials.
+
+## Audit verification follow-ups
+
+- [x] Add and run an explicit Gemini missing-key regression test proving enrichment falls back safely when enabled but no backend Forge key is available.
+- [x] Perform authenticated browser verification of login/logout controls plus protected dashboard, message, URL, QR upload/camera, history interactions, and navigation links.
+- [x] Verify keyboard navigation and visible focus behavior across sidebar, scanner controls, history controls, and settings, and document the results.
+- [x] Update the audit summary after the authenticated browser and accessibility verification matrix is fully completed.
+
+## Authenticated end-to-end verification follow-up
+
+- [x] Exercise signed-in navigation and controls across dashboard, message scanner, URL analyzer, QR scanner, history, settings, and logout.
+- [x] Submit authenticated empty, undefined-equivalent, normal, scam, and arbitrary message cases and confirm controlled validation/results with no native trim error.
+- [x] Exercise authenticated URL analysis, QR paste/upload/camera states, history search/filter/sort/clear, stats refresh, and navigation escape routes.
+- [x] Exercise keyboard focus and responsive mobile behavior on authenticated screens; fix all issues found.
+- [x] Rerun automated tests, Gemini-enabled/fallback checks, production build, and save the final audited checkpoint.
+- [x] Redact obvious OTP, password, PIN, CVV, card-number, and secret query-token values before saving history while preserving original content for in-memory analysis.
+- [x] Add regression coverage proving persisted history is redacted while returned risk analysis still uses the submitted content.
+- [x] Prevent the secret-label redaction pass from rewriting URL query placeholders after they are already redacted.
+- [x] Fix QR camera startup so a granted MediaStream attaches after the video element mounts, and always stops tracks on close/unmount or failure.
+- [x] Surface dashboard statistics loading and error states instead of silently rendering zero values when the stats procedure is unavailable.
+- [x] Surface a clear settings Gemini-status error and retry action when the protected readiness procedure fails.
+- [x] Correct authenticated browser harness navigation selectors after the first run found sidebar navigation is rendered as buttons rather than links.
+- [x] Correct the temporary accessibility harness to detect keyboard-reachable elements using standard tabindex/disabled checks.
+
+## Final audit closure
+
+- [x] Verify visibly that a successful scan refreshes dashboard statistics and history without a full page reload.
+- [x] Verify authenticated navigation escape routes between dashboard, scanners, history, and settings.
+- [x] Revise the authenticated message validation record so browser empty-state coverage and procedure-level undefined/null coverage are distinguished accurately.
+- [ ] Save a fresh checkpoint after all final audit fixes.

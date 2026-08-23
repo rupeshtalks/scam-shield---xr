@@ -1,4 +1,4 @@
-import { and, desc, eq, like } from "drizzle-orm";
+import { and, asc, desc, eq, like, or } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { analysisHistory, InsertAnalysisHistory, InsertUser, users } from "../drizzle/schema";
 import { ENV } from "./_core/env";
@@ -37,28 +37,42 @@ export async function getUserByOpenId(openId: string) {
   return result[0];
 }
 
+export function redactSensitiveContent(value: string): string {
+  return value
+    .replace(/([?&](?:token|secret|key|code|otp|password|pin|cvv)=)[^&#\s]+/gi, "$1[redacted]")
+    .replace(/\b((?:one[- ]time\s+)?(?:password|passcode|pin|cvv|otp|verification\s+code|security\s+code))\s+(?:is\s+)?\d{4,8}\b/gi, "$1: [redacted]")
+    .replace(/\b(password)\s+is\s+(?!\[redacted\])([^\s,;]+)/gi, "$1: [redacted]")
+    .replace(/\b((?:one[- ]time\s+)?(?:password|passcode|pin|cvv|otp|verification\s+code|security\s+code|api[- ]?key|token))\s*[:=]\s*(?!\[redacted\])([^\s,;]+)/gi, "$1: [redacted]")
+    .replace(/\b((?:credit|debit)?\s*card(?:\s+number)?)\s*[:=]?\s*(\d[\d\s-]{11,}\d)\b/gi, "$1: [redacted]");
+}
+
 export async function saveAnalysis(row: InsertAnalysisHistory) {
   const db = await getDb();
   if (!db) throw new Error("Database unavailable");
-  const result = await db.insert(analysisHistory).values(row);
+  const safeContent = redactSensitiveContent(row.content);
+  const safePreview = redactSensitiveContent(row.preview);
+  const result = await db.insert(analysisHistory).values({ ...row, content: safeContent, preview: safePreview });
   return Number(result[0].insertId);
 }
 
 function parseJson<T>(value: string, fallback: T): T { try { return JSON.parse(value) as T; } catch { return fallback; } }
 
-export async function listAnalyses(userId: number, options?: { search?: string; riskLevel?: string; inputType?: string }) {
+export async function listAnalyses(userId: number, options?: { search?: string; riskLevel?: string; inputType?: string; sort?: "newest" | "oldest" }) {
   const db = await getDb();
   if (!db) return [];
   const conditions = [eq(analysisHistory.userId, userId)];
-  if (options?.search) conditions.push(like(analysisHistory.preview, `%${options.search.slice(0, 80)}%`));
+  if (options?.search) { const search = `%${options.search.slice(0, 80)}%`; conditions.push(or(like(analysisHistory.preview, search), like(analysisHistory.content, search))!); }
   if (options?.riskLevel && ["LOW", "MEDIUM", "HIGH", "CRITICAL"].includes(options.riskLevel)) conditions.push(eq(analysisHistory.riskLevel, options.riskLevel as "LOW" | "MEDIUM" | "HIGH" | "CRITICAL"));
   if (options?.inputType && ["message", "url", "qr"].includes(options.inputType)) conditions.push(eq(analysisHistory.inputType, options.inputType as "message" | "url" | "qr"));
-  const rows = await db.select().from(analysisHistory).where(and(...conditions)).orderBy(desc(analysisHistory.createdAt)).limit(100);
+  const oldestFirst = options?.sort === "oldest";
+  const rows = await db.select().from(analysisHistory).where(and(...conditions)).orderBy(oldestFirst ? asc(analysisHistory.createdAt) : desc(analysisHistory.createdAt), oldestFirst ? asc(analysisHistory.id) : desc(analysisHistory.id)).limit(100);
   return rows.map(row => ({ ...row, signals: parseJson(row.signalsJson, []), suspiciousEntities: parseJson(row.entitiesJson, { urls: [], phoneNumbers: [], emailAddresses: [], phrases: [] }) }));
 }
 
 export async function getAnalysisStats(userId: number) {
-  const rows = await listAnalyses(userId);
+  const db = await getDb();
+  if (!db) return { analyzed: 0, threats: 0, highRisk: 0, safe: 0 };
+  const rows = await db.select({ riskScore: analysisHistory.riskScore }).from(analysisHistory).where(eq(analysisHistory.userId, userId));
   return {
     analyzed: rows.length,
     threats: rows.filter(row => row.riskScore >= 50).length,

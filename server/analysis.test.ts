@@ -53,6 +53,14 @@ describe("protected analysis procedures", () => {
     expect(dbMocks.saveAnalysis).not.toHaveBeenCalled();
   });
 
+  it("reports credential-safe AI status without exposing server credentials", async () => {
+    const status = await appRouter.createCaller(ctx).analysis.status();
+    expect(status).toHaveProperty("aiEnabled");
+    expect(status.model).toMatch(/^gemini-/);
+    expect(status).not.toHaveProperty("apiKey");
+    expect(status).not.toHaveProperty("forgeApiKey");
+  });
+
   it("delegates stats, filtered history, and clear history to scoped database helpers", async () => {
     const caller = appRouter.createCaller(ctx);
     await expect(caller.analysis.stats()).resolves.toEqual({ analyzed: 3, threats: 1, highRisk: 1, safe: 2 });

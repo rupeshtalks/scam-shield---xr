@@ -2,6 +2,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Route, Switch } from "wouter";
 import { ShieldCheck, SlidersHorizontal, Sparkles } from "lucide-react";
+import { trpc } from "./lib/trpc";
 import ErrorBoundary from "./components/ErrorBoundary";
 import DashboardLayout from "./components/DashboardLayout";
 import { ThemeProvider } from "./contexts/ThemeContext";
@@ -12,7 +13,9 @@ import History from "./pages/History";
 import NotFound from "./pages/NotFound";
 
 function Settings() {
-  return <div className="settings-page"><div className="page-heading"><div><p className="eyebrow">Control center</p><h1>Settings</h1><p className="muted">Understand how this prototype protects your analysis.</p></div></div><div className="settings-grid"><section className="settings-card"><div className="settings-icon"><ShieldCheck size={18} /></div><div><p className="eyebrow">Protection status</p><h2>Active</h2><p>ScamShield XR is ready to assess messages, links, and QR-derived content.</p></div><span className="setting-state on">ON</span></section><section className="settings-card"><div className="settings-icon"><Sparkles size={18} /></div><div><p className="eyebrow">AI provider</p><h2>Optional</h2><p>When no AI key is configured, every scan uses the transparent local rule engine.</p></div><span className="setting-state">LOCAL</span></section><section className="settings-card"><div className="settings-icon"><SlidersHorizontal size={18} /></div><div><p className="eyebrow">Detection engine</p><h2>Rule-based</h2><p>Weighted signals explain why a score changes. No automatic URLs or transactions.</p></div><span className="setting-state on">READY</span></section></div></div>;
+  const aiStatus = trpc.analysis.status.useQuery();
+  const aiReady = aiStatus.data?.aiEnabled === true;
+  return <div className="settings-page"><div className="page-heading"><div><p className="eyebrow">Control center</p><h1>Settings</h1><p className="muted">Understand how this prototype protects your analysis.</p></div></div>{aiStatus.isError && <div className="inline-error" role="alert">Gemini readiness is unavailable. The local rule engine remains active. <button onClick={() => aiStatus.refetch()}>Retry</button></div>}<div className="settings-grid"><section className="settings-card"><div className="settings-icon"><ShieldCheck size={18} /></div><div><p className="eyebrow">Protection status</p><h2>Active</h2><p>ScamShield XR is ready to assess messages, links, and QR-derived content.</p></div><span className="setting-state on">ON</span></section><section className="settings-card"><div className="settings-icon"><Sparkles size={18} /></div><div><p className="eyebrow">AI provider</p><h2>{aiStatus.isError ? "Status unavailable" : aiReady ? "Gemini enabled" : "Optional"}</h2><p>{aiStatus.isError ? "The local rule engine remains available while the AI readiness check is retried." : aiReady ? `Enrichment via ${aiStatus.data?.model ?? "Gemini"}; the rule score remains authoritative.` : "When Gemini is disabled or unavailable, every scan uses the transparent local rule engine."}</p></div><span className="setting-state">{aiStatus.isLoading ? "CHECKING" : aiStatus.isError ? "RETRY" : aiReady ? "READY" : "LOCAL"}</span></section><section className="settings-card"><div className="settings-icon"><SlidersHorizontal size={18} /></div><div><p className="eyebrow">Detection engine</p><h2>Rule-based</h2><p>Weighted signals explain why a score changes. No automatic URLs or transactions.</p></div><span className="setting-state on">READY</span></section></div></div>;
 }
 
 function Protected({ children }: { children: React.ReactNode }) { return <DashboardLayout>{children}</DashboardLayout>; }
