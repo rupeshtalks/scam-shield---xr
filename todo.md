@@ -123,3 +123,7 @@
 - [x] Write a complete README covering the project, problem, solution, features, stack, architecture, local setup, environment variables, and live-demo placeholder/link status.
 - [x] Run final tests, type-check, and production build after documentation and repository preparation.
 - [x] Prepare the latest checkpoint for review and explain the GitHub push and Manus/Vercel deployment handoff without exposing secrets or attempting an unauthorized external publish; direct push was blocked by GitHub repository permission and Vercel integration was not accepted.
+
+## GitHub push requested
+
+- [ ] Push the latest secret-safe ScamShield XR project state to https://github.com/rupeshtalks/scam-shield---xr and verify the remote main commit.
