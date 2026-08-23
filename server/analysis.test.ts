@@ -27,6 +27,18 @@ describe("protected analysis procedures", () => {
     expect(dbMocks.saveAnalysis).toHaveBeenCalledWith(expect.objectContaining({ userId: 7, inputType: "message", riskLevel: result.riskLevel }));
   });
 
+  it("reports a higher scam-likelihood percentage for the scam preset than a safe message", async () => {
+    const caller = appRouter.createCaller(ctx);
+    const scam = await caller.analysis.message({ content: "Your account requires immediate verification. Your KYC may expire today. Please verify your account using the provided link." });
+    const safe = await caller.analysis.message({ content: "Hey, are you free for lunch tomorrow?" });
+    expect(scam.riskScore).toBeGreaterThanOrEqual(0);
+    expect(scam.riskScore).toBeLessThanOrEqual(100);
+    expect(safe.riskScore).toBeGreaterThanOrEqual(0);
+    expect(safe.riskScore).toBeLessThanOrEqual(100);
+    expect(scam.riskScore).toBeGreaterThan(safe.riskScore);
+    expect(scam.riskLevel).not.toBe("LOW");
+  });
+
   it("accepts normal and arbitrary messages without treating them as errors", async () => {
     const caller = appRouter.createCaller(ctx);
     const normal = await caller.analysis.message({ content: "Hey, are you free for lunch tomorrow?" });

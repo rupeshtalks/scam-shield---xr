@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isAnalysisResult, requireAnalysisResult } from "./analysis";
+import { isAnalysisResult, requireAnalysisResult, scamLikelihoodPercent } from "./analysis";
 
 const validResult = {
   inputType: "message" as const,
@@ -16,6 +16,11 @@ const validResult = {
 };
 
 describe("analysis response contract", () => {
+  it("formats scam likelihood as a rounded, clamped percentage", () => {
+    expect(scamLikelihoodPercent({ riskScore: 87.4 })).toBe(87);
+    expect(scamLikelihoodPercent({ riskScore: -12 })).toBe(0);
+    expect(scamLikelihoodPercent({ riskScore: 140 })).toBe(100);
+  });
   it("accepts a complete safe or scam-shaped result", () => {
     expect(isAnalysisResult(validResult)).toBe(true);
     expect(requireAnalysisResult(validResult)).toEqual(validResult);

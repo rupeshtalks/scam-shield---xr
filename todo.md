@@ -109,3 +109,10 @@
 - [x] Complete functional QA for login, redirect, refresh, navigation, QR upload/camera, logout, login-again, keyboard controls, buttons, loading states, error states, browser console, and failed network requests; retained authenticated telemetry and responsive route captures show the flows, while the current sandbox credential exchange is provider-maintenance limited.
 - [x] Preserve and improve existing restrained animation timing and feedback without adding distracting motion or slowing keyboard actions.
 - [x] Run the complete test, type-check, production-build, and browser verification matrix, then save and deliver the final audited checkpoint.
+
+## Dashboard scam-test repair
+
+- [x] Reproduce why Send scam test appeared non-functional and trace its preset content, mutation call, authentication state, result contract, and percentage display; root cause was an optional regex capture group yielding undefined before trim.
+- [x] Make Send scam test submit through the real message analyzer and render the returned scam percentage/risk score clearly, with loading and error feedback.
+- [x] Add regression coverage for the scam preset’s real analyzer result, scam-versus-safe percentage ordering, clamped frontend percentage output, and empty-message validation.
+- [x] Run the app and verify the dashboard action path, direct message scanner contract, API response, and browser console/network behavior; tests, type-check, build, and live preview passed; save the repaired checkpoint.

@@ -81,7 +81,10 @@ export function analyzeContent(content: string, inputType: InputType = "message"
     if (suspicious) urlSignals.push({ key: "suspicious_url", name: "Suspicious URL", severity: "HIGH", weight: 25, explanation: "The destination uses patterns that can conceal or imitate a trusted service.", matches: urls });
   }
   const signals = [...urlSignals, ...rules.flatMap(rule => {
-    const matches = rule.patterns.flatMap(pattern => normalized.match(pattern) ?? []).map(value => value.trim()).filter(Boolean);
+    const matches = rule.patterns.flatMap(pattern => {
+      const match = normalized.match(pattern);
+      return match ? Array.from(match).filter((value): value is string => typeof value === "string") : [];
+    }).map(value => value.trim()).filter(Boolean);
     return matches.length ? [{ ...rule, matches }] : [];
   })];
   const unique = signals.filter((signal, index, all) => all.findIndex(other => other.key === signal.key) === index);

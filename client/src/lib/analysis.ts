@@ -53,3 +53,7 @@ export function requireAnalysisResult(value: unknown): AnalysisResult {
   if (!isAnalysisResult(value)) throw new Error("The analysis response was incomplete. Please try again.");
   return value;
 }
+
+export function scamLikelihoodPercent(result: Pick<AnalysisResult, "riskScore">): number {
+  return Math.round(Math.min(100, Math.max(0, result.riskScore)));
+}
