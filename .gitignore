@@ -111,7 +111,8 @@ vite.config.ts.timestamp-*
 *.sqlite
 *.sqlite3
 
-# WebDev artifacts and managed metadata
+# Vercel build output and WebDev artifacts
+public/
 .webdev/
 client/public/__manus__/version.json
 .project-config.json

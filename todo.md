@@ -140,3 +140,10 @@
 - [x] Inspect the repository runtime, build scripts, API routes, OAuth callback, and environment declarations for Vercel compatibility.
 - [x] Map required, optional, and frontend-exposed environment variables to their safe sources without recording secret values.
 - [x] Deliver exact Vercel project settings, deployment caveats, OAuth/database requirements, and post-deployment verification steps.
+
+## Vercel serverless adapter implementation
+
+- [x] Refactor Express app construction into a reusable exported app factory while preserving local startup and all existing routes.
+- [x] Add a recognized Vercel serverless entrypoint, generated public assets, and an API-excluding SPA fallback for client routes without hardcoded localhost production URLs.
+- [x] Add adapter regression coverage for route registration and serverless app construction without exposing secrets.
+- [x] Run the full tests, TypeScript validation, production build, Vercel configuration and SPA-rewrite checks; document the exact changed files and stop without deploying.

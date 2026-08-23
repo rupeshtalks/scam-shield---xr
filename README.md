@@ -36,7 +36,7 @@ The managed Manus workspace supplies `DATABASE_URL`, session/auth environment va
 
 ## Live demo and deployment
 
-The latest runnable preview is available at [ScamShield XR on Manus](https://3000-ivv8rb9ouigekp5a5o194-8e972e81.sg1.manus.computer). The repository is prepared for deployment, but no Vercel URL is claimed here because the Vercel integration was not enabled and no deployment was created from this workspace. After connecting the repository in Vercel, replace this paragraph’s deployment status with the assigned `https://*.vercel.app` URL.
+The latest runnable preview is available at [ScamShield XR on Manus](https://3000-ivv8rb9ouigekp5a5o194-8e972e81.sg1.manus.computer). The repository includes a Vercel-compatible Express entrypoint (`index.ts`), reusable backend factory (`server/_core/app.ts`), build asset preparation (`scripts/prepare-vercel.mjs`), and `vercel.json`. No Vercel URL is claimed here because deployment was not requested during this implementation pass. After connecting the repository in Vercel and configuring the encrypted variables below, replace this paragraph’s status with the assigned `https://*.vercel.app` URL.
 
 ## Production deployment settings
 
