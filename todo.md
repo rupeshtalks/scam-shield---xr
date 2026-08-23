@@ -127,3 +127,10 @@
 ## GitHub push requested
 
 - [x] Push the latest secret-safe ScamShield XR project state to https://github.com/rupeshtalks/scam-shield---xr and verify the remote main commit.
+
+## Production deployment review
+
+- [x] Verify production build, frontend API base paths, backend routes, authentication configuration, and absence of localhost production URLs.
+- [x] Verify message-analysis regressions and production-safe secret handling before publish.
+- [x] Confirm required managed environment variables and deployment settings without writing secret values to source files.
+- [x] Save a final publishable checkpoint and provide the supported Manus Publish/Vercel handoff; do not fabricate a deployment URL.

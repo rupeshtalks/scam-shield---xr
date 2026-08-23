@@ -38,6 +38,12 @@ The managed Manus workspace supplies `DATABASE_URL`, session/auth environment va
 
 The latest runnable preview is available at [ScamShield XR on Manus](https://3000-ivv8rb9ouigekp5a5o194-8e972e81.sg1.manus.computer). The repository is prepared for deployment, but no Vercel URL is claimed here because the Vercel integration was not enabled and no deployment was created from this workspace. After connecting the repository in Vercel, replace this paragraph’s deployment status with the assigned `https://*.vercel.app` URL.
 
+## Production deployment settings
+
+For a managed production deployment, set `NODE_ENV=production`, use the project’s Node/pnpm build commands (`pnpm install --frozen-lockfile`, `pnpm build`), and run the generated server entrypoint with the platform-provided `PORT`. The application expects same-origin `/api/trpc` and `/api/oauth/*` routes; do not hardcode localhost URLs or split the frontend from the backend without configuring a compatible API proxy.
+
+Required server-side variables are `DATABASE_URL`, `JWT_SECRET`, `VITE_APP_ID`, `OAUTH_SERVER_URL`, and `VITE_OAUTH_PORTAL_URL`. The Manus backend also supplies `BUILT_IN_FORGE_API_URL` and `BUILT_IN_FORGE_API_KEY`; keep both server-only. `OWNER_OPEN_ID` and `OWNER_NAME` support the scaffold owner context. Gemini enrichment is optional and uses `GEMINI_AI_ENABLED`, `GEMINI_MODEL`, and `GEMINI_TIMEOUT_MS`; the local rule engine remains the fallback. Never commit values for any of these variables, and configure them through the hosting provider’s encrypted environment settings.
+
 ## Environment variables
 
 `GEMINI_API_KEY` is optional and must never be committed. The default application intentionally works without it by using the local rule engine. `DATABASE_URL` is the managed database connection used by Drizzle. `JWT_SECRET`, `VITE_APP_ID`, `OAUTH_SERVER_URL`, and `VITE_OAUTH_PORTAL_URL` are supplied by the Manus project scaffold for authenticated sessions.
